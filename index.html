@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comece aqui · Da IdeIA ao Sistema</title>
+<meta name="description" content="Passo a passo para construir seu sistema com IA, do zero até a publicação, usando a base Scaff com Claude Code ou Codex. Feito para quem nunca programou.">
+<style>
+:root{
+  --fundo:#f6f7fb;--cartao:#fff;--texto:#18212f;--suave:#566173;--linha:#e3e7ef;
+  --marca:#4338ca;--marca-forte:#3730a3;--marca-clara:#eef0ff;
+  --destaque:#f59e0b;--destaque-claro:#fff6e0;
+  --ok:#15803d;--ok-claro:#e8f7ee;--alerta:#b45309;--alerta-claro:#fff4e5;--perigo:#b91c1c;--perigo-claro:#fdecec;
+  --codigo:#111827;--codigo-texto:#e5e7eb;--raio:16px;--sombra:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--fundo);color:var(--texto);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--marca);text-underline-offset:3px}
+a:hover{color:var(--marca-forte)}
+:focus-visible{outline:3px solid var(--destaque);outline-offset:2px;border-radius:6px}
+h1,h2,h3{line-height:1.25;letter-spacing:-.01em}
+code{background:var(--marca-clara);color:var(--marca-forte);padding:1px 6px;border-radius:6px;font-size:.88em;font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
+kbd{border:1px solid var(--linha);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:.85em;background:#fff}
+.pular{position:absolute;left:-999px}.pular:focus{left:12px;top:12px;z-index:99;background:#fff;padding:8px 12px}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha)}
+.topo-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.logo{font-weight:800;font-size:1.1rem;color:var(--texto);text-decoration:none;white-space:nowrap}
+.logo span,.ia{color:var(--marca)}
+.logo small{display:block;font-weight:500;font-size:.75rem;color:var(--suave);letter-spacing:.02em}
+.progresso-topo{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--suave)}
+.barra{width:120px;height:8px;background:var(--linha);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+
+/* herói */
+.heroi{background:linear-gradient(135deg,#1e1b4b 0%,#3730a3 55%,#4f46e5 100%);color:#fff}
+.heroi-in{max-width:1180px;margin:0 auto;padding:56px 20px 64px}
+.selo{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:99px;font-size:.85rem}
+.heroi h1{font-size:clamp(2rem,5vw,3.1rem);margin:16px 0 12px;max-width:820px}
+.heroi h1 em{font-style:normal;color:#fcd34d}
+.heroi p{font-size:1.15rem;max-width:720px;color:#e0e7ff;margin:0}
+.fatos{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 28px;padding:0;list-style:none}
+.fatos li{background:rgba(255,255,255,.1);padding:6px 14px;border-radius:10px;font-size:.95rem}
+.botao{display:inline-block;background:var(--destaque);color:#1f1300;font-weight:700;padding:12px 22px;border-radius:12px;text-decoration:none}
+.botao:hover{background:#fbbf24;color:#1f1300}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;padding:28px 20px 60px;display:grid;grid-template-columns:240px 1fr;gap:36px;align-items:start}
+.indice{position:sticky;top:84px;font-size:.93rem}
+.indice p{margin:0 0 8px;font-weight:700;color:var(--suave);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.indice ol{list-style:none;margin:0 0 18px;padding:0}
+.indice a{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;color:var(--texto);text-decoration:none}
+.indice a:hover{background:var(--marca-clara)}
+.indice a.atual{background:var(--marca-clara);color:var(--marca-forte);font-weight:600}
+.indice .bola{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--linha);display:grid;place-items:center;font-size:.72rem;font-weight:700;color:var(--suave);background:#fff}
+.indice a.feito .bola{background:var(--ok);border-color:var(--ok);color:#fff}
+.conteudo{min-width:0}
+
+/* seções */
+.secao{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:30px 34px;margin-bottom:24px}
+.secao>h2{display:flex;align-items:center;gap:14px;font-size:1.55rem;margin:0 0 6px}
+.passo-num{flex:none;width:44px;height:44px;border-radius:14px;background:var(--marca);color:#fff;display:grid;place-items:center;font-size:1.15rem;font-weight:800}
+.secao.feito .passo-num{background:var(--ok)}
+.rotulo{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--marca);margin:0 0 2px}
+.intro{color:var(--suave);margin:4px 0 18px}
+h3{font-size:1.12rem;margin:26px 0 8px}
+.tempo{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;color:var(--suave);background:var(--fundo);border-radius:99px;padding:2px 10px;margin-bottom:8px}
+
+/* subpassos */
+ol.sub{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+ol.sub>li{counter-increment:s;position:relative;padding:0 0 18px 46px;border-left:2px solid var(--linha);margin-left:14px}
+ol.sub>li:last-child{border-left-color:transparent;padding-bottom:4px}
+ol.sub>li::before{content:counter(s);position:absolute;left:-15px;top:-2px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--marca);color:var(--marca);font-weight:700;font-size:.85rem;display:grid;place-items:center}
+ol.sub>li>b:first-child{display:block}
+
+/* código e prompts */
+.cod{position:relative;margin:10px 0}
+.cod pre{margin:0;background:var(--codigo);color:var(--codigo-texto);border-radius:12px;padding:14px 16px;padding-right:104px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:.9rem/1.55 ui-monospace,"Cascadia Code",Consolas,monospace}
+.cod.prompt pre{background:var(--marca-clara);color:var(--texto);border:1px solid #d9dcff;font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cod.prompt mark{background:var(--destaque-claro);color:#7c4a03;border:1px dashed var(--destaque);border-radius:5px;padding:0 3px}
+.copiar{position:absolute;top:8px;right:8px;border:0;background:#fff;color:var(--texto);border-radius:9px;padding:6px 12px;font:600 .82rem system-ui,sans-serif;cursor:pointer;min-height:34px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.cod.prompt .copiar{background:var(--marca);color:#fff}
+.copiar:hover{filter:brightness(.95)}
+.copiar.feito{background:var(--ok);color:#fff}
+.legenda{font-size:.88rem;color:var(--suave);margin:-4px 0 12px}
+
+/* caixas */
+.caixa{border-radius:12px;padding:14px 18px;margin:16px 0;border:1px solid}
+.caixa p{margin:0}.caixa p+p{margin-top:6px}
+.caixa.dica{background:var(--marca-clara);border-color:#d9dcff}
+.caixa.ok{background:var(--ok-claro);border-color:#bfe6cd}
+.caixa.atencao{background:var(--alerta-claro);border-color:#f8d7a8}
+.caixa.perigo{background:var(--perigo-claro);border-color:#f5c2c2}
+.caixa b.t{display:block;margin-bottom:2px}
+
+/* abas de sistema */
+.abas{display:inline-flex;background:var(--fundo);border:1px solid var(--linha);border-radius:12px;padding:4px;gap:4px;margin:6px 0 10px}
+.abas button{border:0;background:transparent;font:600 .95rem system-ui,sans-serif;padding:8px 18px;border-radius:9px;cursor:pointer;color:var(--suave)}
+.abas button[aria-selected="true"]{background:#fff;color:var(--marca-forte);box-shadow:var(--sombra)}
+body[data-so="win"] .so-mac,body[data-so="mac"] .so-win{display:none}
+
+/* cartões */
+.cartoes{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin:14px 0}
+.cartao{border:1px solid var(--linha);border-radius:12px;padding:14px 16px;background:#fff}
+.cartao b{display:block}
+.cartao span{display:block;color:var(--suave);font-size:.92rem}
+.etq{display:inline-block;font-size:.72rem;font-weight:700;border-radius:99px;padding:1px 8px;margin-top:6px}
+.etq.sim{background:var(--marca-clara);color:var(--marca-forte)}
+.etq.talvez{background:var(--fundo);color:var(--suave)}
+
+/* caminho */
+ol.fases{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+ol.fases li{border:1px solid var(--linha);border-radius:12px;padding:12px 14px;background:#fff;display:flex;gap:12px}
+ol.fases .n{flex:none;width:30px;height:30px;border-radius:10px;background:var(--marca-clara);color:var(--marca-forte);font-weight:800;display:grid;place-items:center}
+ol.fases b{display:block}
+ol.fases span{color:var(--suave);font-size:.92rem}
+ol.fases code{font-size:.78em}
+
+/* kit de prompts */
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.filtros button{border:1px solid var(--linha);background:#fff;border-radius:99px;padding:6px 14px;font:600 .9rem system-ui,sans-serif;cursor:pointer;color:var(--texto)}
+.filtros button[aria-pressed="true"]{background:var(--marca);border-color:var(--marca);color:#fff}
+details.pedido{border:1px solid var(--linha);border-radius:12px;margin:10px 0;background:#fff}
+details.pedido summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details.pedido summary::-webkit-details-marker{display:none}
+details.pedido summary::before{content:"+";flex:none;width:24px;height:24px;border-radius:8px;background:var(--marca-clara);color:var(--marca);display:grid;place-items:center;font-weight:800}
+details.pedido[open] summary::before{content:"−"}
+details.pedido summary small{font-weight:500;color:var(--suave)}
+details.pedido .corpo{padding:0 16px 12px}
+
+/* tabela */
+.tabela{overflow:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border-bottom:1px solid var(--linha);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--fundo);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}
+
+/* glossário */
+.busca{width:100%;padding:12px 16px;border:1px solid var(--linha);border-radius:12px;font:inherit;margin:8px 0 14px}
+dl.glossario{display:grid;gap:8px;margin:0}
+dl.glossario div{border:1px solid var(--linha);border-radius:12px;padding:10px 14px;background:#fff}
+dl.glossario dt{font-weight:700;color:var(--marca-forte)}
+dl.glossario dd{margin:0;color:var(--texto)}
+.vazio{color:var(--suave);display:none}
+
+/* marcar passo */
+.marcar{display:flex;align-items:center;gap:10px;margin-top:22px;padding:12px 16px;border:2px dashed var(--linha);border-radius:12px;cursor:pointer;font-weight:600}
+.marcar input{width:20px;height:20px;accent-color:var(--ok)}
+.secao.feito .marcar{border-color:var(--ok);background:var(--ok-claro);color:var(--ok)}
+
+ul.regras{padding-left:0;list-style:none}
+ul.regras li{padding:10px 0 10px 34px;position:relative;border-bottom:1px solid var(--linha)}
+ul.regras li:last-child{border-bottom:0}
+ul.regras li::before{content:"→";position:absolute;left:6px;color:var(--marca);font-weight:800}
+
+footer{border-top:1px solid var(--linha);background:#fff}
+.rodape{max-width:1180px;margin:0 auto;padding:28px 20px;color:var(--suave);font-size:.92rem;display:grid;gap:10px}
+.rodape b{color:var(--texto)}
+
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr;gap:16px}
+  .indice{position:static;background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:14px}
+  .indice ol{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+  .progresso-topo span{display:none}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .secao{padding:22px 18px}
+  .secao>h2{font-size:1.3rem}
+  .heroi-in{padding:40px 18px 46px}
+  .progresso-topo{display:none}
+  ol.sub>li{padding-left:34px}
+  .cod pre{padding:48px 14px 14px}
+}
+@media print{.topo,.indice,.copiar,.marcar,.filtros,.busca{display:none}.layout{display:block}.secao{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body data-so="win">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="topo"><div class="topo-in">
+<a class="logo" href="#inicio">Da Ide<span>IA</span> ao Sistema<small>com a base Scaff</small></a>
+<div class="progresso-topo" aria-live="polite"><span id="progresso-texto">0 de 5 passos feitos</span><div class="barra" aria-hidden="true"><i id="progresso-barra"></i></div></div>
+</div></div>
+
+<header class="heroi" id="inicio"><div class="heroi-in">
+<span class="selo">Guia para quem nunca programou</span>
+<h1>Da ideia ao sistema no ar, <em>conversando com a IA</em></h1>
+<p>A base <b>Scaff</b> transforma o Claude Code ou o Codex numa equipe de desenvolvimento: ela entrevista você, planeja, constrói, testa e prepara a publicação. Você decide o que importa. Siga os 5 passos abaixo, um de cada vez.</p>
+<ul class="fatos">
+<li>✓ Não precisa saber programar</li>
+<li>✓ Funciona no Claude Code e no Codex</li>
+<li>✓ Windows e Mac</li>
+<li>✓ Você aprova tudo que custa dinheiro</li>
+</ul>
+<a class="botao" href="#antes">Começar o passo a passo ↓</a>
+</div></header>
+
+<div class="layout">
+<nav class="indice" aria-label="Índice">
+<p>Passo a passo</p>
+<ol>
+<li><a href="#antes"><span class="bola">✓</span>Antes de começar</a></li>
+<li><a href="#instalar" data-passo="instalar"><span class="bola">1</span>Instalar</a></li>
+<li><a href="#ajustes" data-passo="ajustes"><span class="bola">2</span>Primeiros ajustes</a></li>
+<li><a href="#projeto" data-passo="projeto"><span class="bola">3</span>Criar o projeto</a></li>
+<li><a href="#conversar" data-passo="conversar"><span class="bola">4</span>Primeira conversa</a></li>
+<li><a href="#continuar" data-passo="continuar"><span class="bola">5</span>Continuar depois</a></li>
+</ol>
+<p>Consulta</p>
+<ol>
+<li><a href="#caminho"><span class="bola">→</span>O caminho do sistema</a></li>
+<li><a href="#prompts"><span class="bola">→</span>Kit de prompts</a></li>
+<li><a href="#travou"><span class="bola">→</span>Se travar</a></li>
+<li><a href="#extras"><span class="bola">→</span>Plugins e extras</a></li>
+<li><a href="#glossario"><span class="bola">→</span>Glossário</a></li>
+</ol>
+</nav>
+
+<main class="conteudo" id="conteudo">
+
+<!-- ANTES -->
+<section class="secao" id="antes">
+<p class="rotulo">Antes de começar</p>
+<h2>O que você vai precisar</h2>
+<p class="intro">Uma assinatura de IA e alguns programas gratuitos. Você instala tudo no passo 1, uma vez só por computador.</p>
+<div class="cartoes">
+<div class="cartao"><b>Assinatura de IA</b><span>Claude Pro, Max ou superior (o plano gratuito não inclui o Claude Code) ou ChatGPT com Codex.</span><em class="etq sim">Obrigatória: uma das duas</em></div>
+<div class="cartao"><b>Claude Code ou Codex</b><span>O agente: a IA que lê, escreve e executa no seu computador.</span><em class="etq sim">Obrigatório: um dos dois</em></div>
+<div class="cartao"><b>Python 3.11 ou mais novo</b><span>Roda os scripts da base (criar projeto, verificar).</span><em class="etq sim">Obrigatório</em></div>
+<div class="cartao"><b>Git</b><span>Guarda o histórico do projeto e permite voltar atrás.</span><em class="etq sim">Obrigatório</em></div>
+<div class="cartao"><b>VS Code</b><span>Editor para ver e abrir os arquivos com conforto.</span><em class="etq talvez">Recomendado</em></div>
+<div class="cartao"><b>Node.js LTS</b><span>Projetos web, celular com Expo e várias ferramentas.</span><em class="etq talvez">Quando o projeto pedir</em></div>
+<div class="cartao"><b>GitHub CLI</b><span>Guardar o projeto no GitHub e abrir pull requests.</span><em class="etq talvez">Quando usar GitHub</em></div>
+</div>
+<p class="legenda">Computador mínimo para o Claude Code: Windows 10 versão 1809 ou mais novo, ou macOS 13 ou mais novo, com 4 GB de memória.</p>
+<div class="caixa dica"><b class="t">Como usar esta página</b><p>Cada passo tem comandos com o botão <b>Copiar</b>. Copie, cole no terminal, aperte <kbd>Enter</kbd> e espere terminar antes do próximo. No fim de cada passo, marque <b>“Fiz este passo”</b>: o progresso fica salvo neste navegador.</p></div>
+</section>
+
+<!-- PASSO 1 -->
+<section class="secao" id="instalar" data-passo="instalar">
+<p class="rotulo">Passo 1</p>
+<h2><span class="passo-num">1</span>Instale as ferramentas</h2>
+<span class="tempo">⏱ cerca de 20 minutos, uma vez só</span>
+<p class="intro">Escolha o seu sistema. A página lembra a escolha nos outros passos.</p>
+<div class="abas" role="tablist" aria-label="Sistema operacional">
+<button type="button" role="tab" data-so="win" aria-selected="true">Windows</button>
+<button type="button" role="tab" data-so="mac" aria-selected="false">Mac</button>
+</div>
+
+<div class="so-win">
+<ol class="sub">
+<li><b>Abra o PowerShell</b>Clique no menu Iniciar, digite <code>PowerShell</code> e abra. É a janela onde você vai colar os comandos. O <code>winget</code>, que instala os programas, já vem no Windows 10 e 11 atualizados.</li>
+<li><b>Instale o Git</b>
+<div class="cod"><pre>winget install --id Git.Git -e --source winget</pre></div></li>
+<li><b>Instale o VS Code</b>
+<div class="cod"><pre>winget install --id Microsoft.VisualStudioCode -e --source winget</pre></div></li>
+<li><b>Instale o Node.js LTS</b>
+<div class="cod"><pre>winget install --id OpenJS.NodeJS.LTS -e --source winget</pre></div></li>
+<li><b>Instale o GitHub CLI</b> (opcional)
+<div class="cod"><pre>winget install --id GitHub.cli -e --source winget</pre></div></li>
+<li><b>Instale o Python</b>O caminho oficial agora é o “Python install manager”. Primeiro instale o gerenciador:
+<div class="cod"><pre>winget install 9NQ7512CXL7T -e --accept-package-agreements --disable-interactivity</pre></div>
+Depois peça a versão estável mais recente:
+<div class="cod"><pre>py install 3.15</pre></div></li>
+<li><b>Instale o Claude Code</b> (se for usar o Claude). Instalador oficial, que se atualiza sozinho:
+<div class="cod"><pre>irm https://claude.ai/install.ps1 | iex</pre></div></li>
+<li><b>Ou instale o Codex</b> (se for usar o ChatGPT). Baixe o app do ChatGPT para Windows na <a href="https://developers.openai.com/codex/windows" target="_blank" rel="noopener">página oficial do Codex</a>, ou instale pelo terminal (precisa do Node.js):
+<div class="cod"><pre>npm install -g @openai/codex</pre></div></li>
+<li><b>Feche e abra o PowerShell de novo</b>Assim os comandos novos passam a ser reconhecidos.</li>
+</ol>
+</div>
+
+<div class="so-mac">
+<ol class="sub">
+<li><b>Abra o Terminal</b>Aperte <kbd>⌘</kbd> + <kbd>Espaço</kbd>, digite <code>Terminal</code> e abra.</li>
+<li><b>Instale o Homebrew</b>É o instalador de programas do Mac. Siga a instrução da página oficial: <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a>.</li>
+<li><b>Instale Git, Node.js e GitHub CLI</b>
+<div class="cod"><pre>brew install git node gh</pre></div></li>
+<li><b>Instale o VS Code e o Claude Code</b>
+<div class="cod"><pre>brew install --cask visual-studio-code claude-code</pre></div>
+<p class="legenda">Alternativa que se atualiza sozinha: <code>curl -fsSL https://claude.ai/install.sh | bash</code>. A versão do Homebrew atualiza com <code>brew upgrade</code>.</p></li>
+<li><b>Instale o Python</b>Baixe o instalador “Python for macOS” mais recente em <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org/downloads</a> e abra o arquivo baixado.</li>
+<li><b>Ou instale o Codex</b> (se for usar o ChatGPT): app do ChatGPT para Mac ou
+<div class="cod"><pre>curl -fsSL https://chatgpt.com/codex/install.sh | sh</pre></div></li>
+</ol>
+</div>
+
+<h3>Confira se deu certo</h3>
+<p>Rode cada linha. Todas devem mostrar um número de versão.</p>
+<div class="cod"><pre>git --version</pre></div>
+<div class="cod so-win"><pre>python --version</pre></div>
+<div class="cod so-mac"><pre>python3 --version</pre></div>
+<div class="cod"><pre>node --version</pre></div>
+<div class="cod"><pre>claude --version</pre></div>
+<div class="caixa atencao"><b class="t">Apareceu “não reconhecido” ou “command not found”?</b><p>Feche e abra o terminal. Se continuar, copie a mensagem inteira e cole para o agente ou no suporte do curso. No Claude Code, <code>claude doctor</code> faz um diagnóstico sem mudar nada.</p></div>
+<label class="marcar"><input type="checkbox" data-marca="instalar"> Fiz este passo</label>
+</section>
+
+<!-- PASSO 2 -->
+<section class="secao" id="ajustes" data-passo="ajustes">
+<p class="rotulo">Passo 2</p>
+<h2><span class="passo-num">2</span>Faça os primeiros ajustes</h2>
+<span class="tempo">⏱ cerca de 5 minutos</span>
+<ol class="sub">
+<li><b>Diga ao Git quem é você</b>O nome e o e-mail aparecem no histórico do projeto. Troque pelos seus:
+<div class="cod"><pre>git config --global user.name "Seu Nome"</pre></div>
+<div class="cod"><pre>git config --global user.email "seu@email.com"</pre></div></li>
+<li><b>Entre na sua conta</b>No terminal, digite <code>claude</code> (ou <code>codex</code>) e aperte <kbd>Enter</kbd>. Ele abre o navegador para você entrar com a sua conta. Depois, digite <code>/exit</code> para sair.</li>
+<li><b>Instale a extensão no VS Code</b>Abra o VS Code, aperte <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> (no Mac, <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>) e procure <b>Claude Code</b> (da Anthropic) ou <b>Codex</b> (da OpenAI). Clique em instalar.</li>
+</ol>
+<div class="caixa dica"><b class="t">Prefere não usar terminal?</b><p>O app Claude para Windows e Mac tem a aba <b>Code</b>, que faz o mesmo que o Claude Code. O app do ChatGPT faz o mesmo para o Codex.</p></div>
+<label class="marcar"><input type="checkbox" data-marca="ajustes"> Fiz este passo</label>
+</section>
+
+<!-- PASSO 3 -->
+<section class="secao" id="projeto" data-passo="projeto">
+<p class="rotulo">Passo 3</p>
+<h2><span class="passo-num">3</span>Crie a pasta do seu projeto</h2>
+<span class="tempo">⏱ 2 minutos por projeto</span>
+<p class="intro">Serve para qualquer tipo de sistema. Cada sistema ganha a própria pasta em <code>C:\Projetos</code>, criada a partir da base Scaff. A base fica intacta e serve de molde para todos os seus projetos.</p>
+<div class="caixa dica"><b class="t">Antes, separe o que você tem</b><p>PDF da estrutura do projeto, briefing, prints de sistemas parecidos, exemplos de documentos. Não precisa ter nada: só a ideia basta. Nunca use dados reais de clientes ou pacientes; apague ou troque por exemplos.</p></div>
+<div class="so-win">
+<h3>Jeito mais fácil: dois cliques (Windows)</h3>
+<ol class="sub">
+<li><b>Tenha a base no computador</b>Se ainda não tem: baixe pelo link que você recebeu (área do curso ou repositório no GitHub, botão verde <b>Code → Download ZIP</b>) e descompacte em <code>C:\Projetos\scaff</code>. Quem usa Git pode clonar. Fora do OneDrive, Google Drive ou Dropbox.</li>
+<li><b>Abra a pasta da base</b>Por exemplo <code>C:\Projetos\scaff</code>.</li>
+<li><b>Dê dois cliques em <code>NOVO PROJETO.bat</code></b>Abre uma janela que faz quatro perguntas: o nome do sistema, onde criar (aperte <kbd>Enter</kbd> para aceitar <code>C:\Projetos\nome-do-sistema</code>), o tipo de sistema (aperte <kbd>Enter</kbd> se não souber) e os arquivos de referência.</li>
+<li><b>Arraste seus arquivos para a janela</b>Um de cada vez, apertando <kbd>Enter</kbd> depois de cada um. Quando terminar, aperte <kbd>Enter</kbd> com a linha vazia. Eles são copiados para a pasta <code>referencias</code> do projeto.</li>
+<li><b>Pronto</b>A pasta do projeto abre sozinha e o primeiro pedido para o agente já fica copiado: é só colar no passo 4. Ele também fica salvo em <code>referencias\PRIMEIRO-PEDIDO.txt</code>.</li>
+</ol>
+<div class="caixa atencao"><b class="t">O Windows avisou que o arquivo pode ser perigoso?</b><p>Acontece com arquivos <code>.bat</code> baixados. Clique em <b>Mais informações → Executar assim mesmo</b> só se a pasta veio do seu GitHub ou da área do curso.</p></div>
+<h3>Ou pelo terminal</h3>
+</div>
+<ol class="sub">
+<li><b>Abra a base no VS Code</b>No VS Code: <b>Arquivo → Abrir pasta</b> e escolha a pasta da base.</li>
+<li><b>Abra o terminal dentro do VS Code</b>Menu <b>Terminal → Novo terminal</b>. Ele já abre na pasta certa.</li>
+<li><b>Rode o comando que cria o projeto</b>Troque o destino e o nome antes de apertar <kbd>Enter</kbd>:
+<div class="cod so-win"><pre>python scripts/novo_projeto.py "C:\Projetos\meu-sistema" --nome "Meu Sistema" --perfil a-definir --git</pre></div>
+<div class="cod so-mac"><pre>python3 scripts/novo_projeto.py ~/Projetos/meu-sistema --nome "Meu Sistema" --perfil a-definir --git</pre></div>
+<p class="legenda">O primeiro trecho é onde a pasta nova vai ficar. <code>--nome</code> é o nome do sistema. <code>--git</code> já liga o histórico.</p></li>
+<li><b>Coloque seus arquivos em <code>referencias</code></b>Copie o PDF, o briefing e os prints para a pasta <code>referencias</code> dentro do projeto novo.</li>
+</ol>
+<h3>Qual perfil escolher?</h3>
+<p>Se ainda não sabe, deixe <code>a-definir</code>: o agente escolhe com você na entrevista. Se já sabe:</p>
+<div class="tabela"><table>
+<thead><tr><th>Perfil</th><th>Para quê</th></tr></thead>
+<tbody>
+<tr><td><code>web</code></td><td>Sistema no navegador: painel, agenda, portal de clientes, SaaS com assinatura</td></tr>
+<tr><td><code>mobile</code></td><td>App de celular Android e iPhone, na loja</td></tr>
+<tr><td><code>desktop</code></td><td>Programa instalado no computador Windows ou Mac</td></tr>
+<tr><td><code>python</code></td><td>API para outros sistemas, automação, processamento de dados</td></tr>
+<tr><td><code>cli</code></td><td>Ferramenta de linha de comando ou rotina agendada</td></tr>
+<tr><td><code>ia</code></td><td>Produto em que a IA é a parte central: chat, resumo, extração de dados, agente</td></tr>
+<tr><td><code>ecommerce</code></td><td>Loja virtual</td></tr>
+</tbody></table></div>
+<div class="caixa ok"><b class="t">Deu certo quando…</b><p>a pasta nova aparece no destino, com arquivos como <code>AGENTS.md</code>, <code>contexto/</code>, <code>guia/</code> e <code>referencias/</code>.</p></div>
+<label class="marcar"><input type="checkbox" data-marca="projeto"> Fiz este passo</label>
+</section>
+
+<!-- PASSO 4 -->
+<section class="secao" id="conversar" data-passo="conversar">
+<p class="rotulo">Passo 4</p>
+<h2><span class="passo-num">4</span>Abra o projeto e converse com o agente</h2>
+<span class="tempo">⏱ a primeira conversa leva de 20 a 40 minutos</span>
+<ol class="sub">
+<li><b>Abra a pasta do projeto</b> (a nova, não a base) no VS Code, no app Claude (aba Code) ou no Codex. No terminal, entre na pasta e digite <code>claude</code> ou <code>codex</code>.</li>
+<li><b>No Codex, confie na pasta</b>Quando ele perguntar, marque a pasta como confiável. Sem isso, os 13 agentes especialistas não aparecem.</li>
+<li><b>Confira a pasta <code>referencias</code></b>Seus arquivos ficam lá e o agente lê todos. No Claude Code, você também pode arrastar um arquivo direto para a conversa. Não tem nada? Tudo bem, só a ideia basta.</li>
+<li><b>Cole o primeiro pedido</b>Se usou o <code>NOVO PROJETO.bat</code>, ele já está copiado: aperte <kbd>Ctrl</kbd>+<kbd>V</kbd>. Senão, use o pedido abaixo e troque o que está destacado entre colchetes:
+<div class="cod prompt"><pre>Use scaff-iniciar e leia contexto/PROJETO.md. Quero criar [o que é, em uma frase] para [quem vai usar]. O problema que resolve: [problema]. Me entreviste uma pergunta por vez, explicando por que cada uma importa, e depois proponha a primeira entrega que eu consiga testar.</pre></div>
+<p class="legenda">No Codex, troque o começo por <code>$scaff-iniciar</code>.</p></li>
+<li><b>Responda às perguntas</b>O agente pergunta o que falta, uma coisa por vez. Não sabe responder? Diga: <i>“não sei, use a recomendação padrão e anote como suposição”</i>.</li>
+<li><b>Aprove a primeira entrega</b>Ele escreve a spec (o que vai ser feito e como provar que funciona) e só então começa a construir.</li>
+</ol>
+<div class="caixa dica"><b class="t">O que são “skills”?</b><p>São roteiros prontos que vêm na base. Quando você escreve <code>Use scaff-iniciar</code>, o agente segue o roteiro de começar um projeto. Há um para cada etapa, do começo à operação. Veja <a href="#caminho">o caminho do sistema</a>.</p></div>
+<label class="marcar"><input type="checkbox" data-marca="conversar"> Fiz este passo</label>
+</section>
+
+<!-- PASSO 5 -->
+<section class="secao" id="continuar" data-passo="continuar">
+<p class="rotulo">Passo 5</p>
+<h2><span class="passo-num">5</span>Continue outro dia, sem perder nada</h2>
+<p class="intro">O agente não lembra das conversas antigas. Quem lembra é a pasta: ele anota tudo no <b>handoff</b> (<code>contexto/HANDOFF.md</code>).</p>
+<h3>Antes de encerrar o dia</h3>
+<div class="cod prompt"><pre>Atualize contexto/HANDOFF.md com o que foi feito, como foi conferido, o que ficou pendente e o próximo passo. Faça um commit com uma mensagem clara.</pre></div>
+<h3>Ao voltar, numa conversa nova</h3>
+<div class="cod prompt"><pre>Use scaff-retomar. Leia o handoff, confira os arquivos modificados e me diga em 5 linhas onde paramos e qual é o próximo passo.</pre></div>
+<div class="caixa dica"><b class="t">Uma conversa por tarefa</b><p>Conversas longas ficam caras e confusas. Terminou uma tarefa? Atualize o handoff e abra uma conversa nova. Funciona até trocando de ferramenta: comece no Claude Code e continue no Codex.</p></div>
+<label class="marcar"><input type="checkbox" data-marca="continuar"> Fiz este passo</label>
+<div class="caixa ok"><b class="t">Pronto, você já sabe o ciclo!</b><p>Daqui em diante é repetir: conversar, testar, aprovar. Use o <a href="#prompts">kit de prompts</a> para cada situação.</p></div>
+</section>
+
+<!-- CAMINHO -->
+<section class="secao" id="caminho">
+<p class="rotulo">Consulta</p>
+<h2>O caminho de um sistema</h2>
+<p class="intro">O agente segue estas etapas e para para perguntar só nas decisões que custam caro: tecnologia, pagamento, domínio, senhas, custos e publicação. Para a equipe de agentes conduzir tudo, peça <code>Use scaff-orquestrar</code>.</p>
+<ol class="fases">
+<li><span class="n">1</span><div><b>Entrevista</b><span>Você conta a ideia; o agente pergunta o que falta. <i>Pronto quando objetivo, público e problema estão resumidos e você concorda.</i> <code>scaff-iniciar</code></span></div></li>
+<li><span class="n">2</span><div><b>Spec</b><span>O que será feito e como provar que funciona. <i>Pronto quando você aprovou a primeira entrega.</i></span></div></li>
+<li><span class="n">3</span><div><b>Arquitetura</b><span>Escolha da tecnologia, com custos explicados. <i>Pronto quando a escolha está registrada.</i> <code>scaff-arquitetura</code></span></div></li>
+<li><span class="n">4</span><div><b>Design</b><span>Telas, cores e navegação. <i>Pronto quando você aprovou as telas no celular e no computador.</i> <code>scaff-design</code></span></div></li>
+<li><span class="n">5</span><div><b>Fundação</b><span>O esqueleto do projeto funcionando. <i>Pronto quando você abriu no navegador ou no aparelho.</i> <code>scaff-fundacao</code></span></div></li>
+<li><span class="n">6</span><div><b>Módulos</b><span>Uma funcionalidade por vez, sempre testada. <i>Pronto quando você conferiu cada critério.</i> <code>scaff-modulo</code></span></div></li>
+<li><span class="n">7</span><div><b>Verificação</b><span>Testes, revisão e segurança. <i>Pronto quando não há pendência grave.</i> <code>scaff-verificar</code></span></div></li>
+<li><span class="n">8</span><div><b>Publicação</b><span>Ensaio em staging, depois no ar com sua autorização. <i>Pronto quando o endereço real funciona.</i> <code>scaff-publicar</code></span></div></li>
+<li><span class="n">9</span><div><b>Operação</b><span>Monitorar, fazer backup e corrigir. <i>Pronto quando um backup foi restaurado num teste.</i> <code>scaff-operar</code></span></div></li>
+</ol>
+<p>O progresso fica no <b>mapa do projeto</b>, dentro de <code>contexto/HANDOFF.md</code>. A qualquer momento, pergunte: <i>“Em que fase estamos e qual é o próximo passo?”</i></p>
+<h3>A equipe de agentes</h3>
+<p>Além das skills, a base traz 13 agentes especialistas, cada um num papel: produto, arquiteto, designer, backend, frontend, mobile, desktop, banco de dados, segurança, testes (QA), devops, revisor e documentação. O <code>scaff-orquestrar</code> chama cada um na hora certa. Revisor e segurança só leem: conferem o trabalho dos outros sem mexer no código.</p>
+</section>
+
+<!-- PROMPTS -->
+<section class="secao" id="prompts">
+<p class="rotulo">Consulta</p>
+<h2>Kit de prompts</h2>
+<p class="intro">Pedidos prontos para copiar, colar e completar. Um pedido por mensagem; espere a resposta antes do próximo. No Codex, chame a skill com <code>$</code> (por exemplo, <code>$scaff-iniciar</code>).</p>
+<div class="caixa dica"><b class="t">Regras que valem para todos</b>
+<p>• Diga o resultado que você quer ver, não a tecnologia. O agente propõe a técnica.</p>
+<p>• Nunca cole senha, chave de API ou token no chat. Diga onde está (“a chave está no painel do Asaas”) e configure você mesmo.</p>
+<p>• Antes de qualquer custo, publicação ou exclusão de dados, o agente deve parar e pedir sua autorização. Se ele não pedir, pergunte.</p></div>
+<div class="filtros" role="group" aria-label="Filtrar pedidos">
+<button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+<button type="button" data-filtro="comecar" aria-pressed="false">Começar</button>
+<button type="button" data-filtro="construir" aria-pressed="false">Construir</button>
+<button type="button" data-filtro="erro" aria-pressed="false">Deu errado</button>
+<button type="button" data-filtro="continuar" aria-pressed="false">Continuar</button>
+<button type="button" data-filtro="publicar" aria-pressed="false">Publicar</button>
+<button type="button" data-filtro="economia" aria-pressed="false">Gastar menos</button>
+</div>
+
+<details class="pedido" data-cat="comecar" open><summary>Tenho só uma ideia <small>· começar</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-iniciar e leia contexto/PROJETO.md. Quero criar [o que é, em uma frase] para [quem vai usar]. O problema que resolve: [problema]. Me entreviste uma pergunta por vez, explicando por que cada uma importa, e depois proponha a primeira entrega que eu consiga testar.</pre></div></div></details>
+<details class="pedido" data-cat="comecar"><summary>Tenho um PDF ou briefing <small>· começar</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-iniciar e leia contexto/PROJETO.md e o arquivo anexado [nome do arquivo]. Pergunte só o que mudar o escopo, até 5 perguntas, e proponha a spec da primeira entrega com critérios de aceite.</pre></div></div></details>
+<details class="pedido" data-cat="comecar"><summary>Quero que a equipe de agentes conduza tudo <small>· começar</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-orquestrar. Siga as fases a partir de onde o projeto está, delegue aos agentes especialistas e pare só nas decisões caras: stack, pagamento, domínio, credenciais, custos e publicação.</pre></div></div></details>
+<details class="pedido" data-cat="comecar"><summary>Não sei qual tecnologia usar <small>· começar</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-arquitetura. Pela spec, compare 2 opções de stack em linguagem simples: custo por mês, dificuldade para mim, onde publicar e o que fica difícil mudar depois. Recomende uma.</pre></div></div></details>
+
+<details class="pedido" data-cat="construir"><summary>Nova funcionalidade <small>· construir</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-modulo. Quero que [tipo de usuário] consiga [ação] para [resultado]. Está pronto quando [como eu vou testar]. Atualize a spec antes de programar e me mostre como testar no final.</pre></div></div></details>
+<details class="pedido" data-cat="construir"><summary>Mudar o visual de uma tela <small>· construir</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-design. Na tela [nome ou endereço], quero [o que mudar]. Siga design/DESIGN.md, confira no celular e no computador e me mostre antes e depois.</pre></div></div></details>
+<details class="pedido" data-cat="construir"><summary>Cobrar dos clientes <small>· construir</small></summary><div class="corpo"><div class="cod prompt"><pre>Leia playbook/saas/pagamentos.md e playbook/saas/gateways/. Quero cobrar [valor e frequência: mensal, avulso] por [o que o cliente recebe] usando [gateway ou "me recomende"]. Monte primeiro no sandbox e me diga o que eu preciso configurar no painel do gateway.</pre></div></div></details>
+<details class="pedido" data-cat="construir"><summary>Várias empresas no mesmo sistema <small>· construir</small></summary><div class="corpo"><div class="cod prompt"><pre>Leia playbook/saas/multiempresa.md. Cada [empresa, clínica, loja] deve ver só os próprios dados. Proponha como separar e prove com um teste usando duas empresas.</pre></div></div></details>
+
+<details class="pedido" data-cat="erro"><summary>Apareceu um erro <small>· deu errado</small></summary><div class="corpo"><div class="cod prompt"><pre>Apareceu este erro quando eu [o que estava fazendo]:
+
+[cole a mensagem de erro inteira]
+
+Encontre a causa antes de mudar qualquer coisa, explique em linguagem simples, corrija com um teste que reproduz o problema e me diga como conferir.</pre></div></div></details>
+<details class="pedido" data-cat="erro"><summary>Funcionava e parou <small>· deu errado</small></summary><div class="corpo"><div class="cod prompt"><pre>[Funcionalidade] funcionava e parou depois de [última mudança, se souber]. Compare com a última versão que funcionava, ache a causa e corrija. Não desfaça outras mudanças sem me perguntar.</pre></div></div></details>
+<details class="pedido" data-cat="erro"><summary>O agente disse que terminou, mas não funciona <small>· deu errado</small></summary><div class="corpo"><div class="cod prompt"><pre>Você disse que [tarefa] estava pronta, mas quando eu [o que fiz] acontece [o que acontece]. Mostre a evidência de que funciona, seguindo playbook/revisao.md, ou corrija.</pre></div></div></details>
+
+<details class="pedido" data-cat="continuar"><summary>Abrir uma conversa nova <small>· continuar</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-retomar. Leia o handoff, confira os arquivos modificados e me diga em 5 linhas onde paramos e qual é o próximo passo.</pre></div></div></details>
+<details class="pedido" data-cat="continuar"><summary>Não entendi o que foi feito <small>· continuar</small></summary><div class="corpo"><div class="cod prompt"><pre>Explique o que você mudou nesta conversa como se eu nunca tivesse programado: o que o usuário vai notar, o que mudou nos dados e o que eu preciso fazer, se algo.</pre></div></div></details>
+<details class="pedido" data-cat="continuar"><summary>Antes de encerrar o dia <small>· continuar</small></summary><div class="corpo"><div class="cod prompt"><pre>Atualize contexto/HANDOFF.md com o que foi feito, como foi conferido, o que ficou pendente e o próximo passo. Faça um commit com uma mensagem clara.</pre></div></div></details>
+
+<details class="pedido" data-cat="publicar"><summary>Revisar antes de publicar <small>· publicar</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-verificar. Confira os critérios da spec, rode as checagens e as varreduras de playbook/varreduras.md e peça uma revisão independente ao scaff-revisor e ao scaff-seguranca. Liste o que falta, em ordem de gravidade.</pre></div></div></details>
+<details class="pedido" data-cat="publicar"><summary>Escolher onde publicar <small>· publicar</small></summary><div class="corpo"><div class="cod prompt"><pre>Leia playbook/publicacao/README.md. Meu sistema é [tipo], espero [quantos] usuários no começo e posso gastar até [valor] por mês. Recomende o destino, com custos e o que eu preciso contratar.</pre></div></div></details>
+<details class="pedido" data-cat="publicar"><summary>Publicar uma versão <small>· publicar</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-publicar. Prepare a versão [número] em staging, me mostre o checklist de release preenchido com as evidências e o plano de volta. Só publique em produção depois que eu autorizar.</pre></div></div></details>
+<details class="pedido" data-cat="publicar"><summary>Colocar o app na loja <small>· publicar</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-lojas e leia playbook/publicacao/lojas.md. Quero publicar na [Google Play, App Store, Microsoft Store]. Me diga o que eu preciso criar e pagar, em ordem, e prepare tudo que for do projeto.</pre></div></div></details>
+<details class="pedido" data-cat="publicar"><summary>O sistema caiu ou está estranho <small>· publicar</small></summary><div class="corpo"><div class="cod prompt"><pre>Use scaff-operar. Os usuários dizem que [sintoma] desde [quando]. Confirme o problema, me diga o impacto, contenha (voltar a versão ou desligar a funcionalidade) e só depois investigue. Não mexa em dados de produção sem minha autorização.</pre></div></div></details>
+
+<details class="pedido" data-cat="economia"><summary>A conversa ficou longa <small>· gastar menos</small></summary><div class="corpo"><div class="cod prompt"><pre>Resuma em 10 linhas o que está decidido e o próximo passo, atualize o handoff e eu abro uma conversa nova.</pre></div>
+<p>No Claude Code: <code>/context</code> mostra o que ocupa a conversa, <code>/usage</code> mostra o consumo do plano, <code>/clear</code> começa do zero e <code>/compact</code> resume. Abra uma conversa nova a cada tarefa diferente.</p></div></details>
+</section>
+
+<!-- TRAVOU -->
+<section class="secao" id="travou">
+<p class="rotulo">Consulta</p>
+<h2>Se travar</h2>
+<ul class="regras">
+<li><b>Deu erro?</b> Copie a mensagem inteira e cole para o agente, dizendo o que você estava fazendo. Use o pedido <a href="#prompts">“Apareceu um erro”</a>.</li>
+<li><b>Não entendeu uma palavra?</b> Veja o <a href="#glossario">glossário</a> ou peça: “explique como se eu nunca tivesse programado”.</li>
+<li><b>Não sabe responder uma pergunta do agente?</b> Diga “não sei, use a recomendação padrão e anote como suposição”.</li>
+<li><b>O agente disse que terminou?</b> Peça a evidência: como ele testou e como você confere.</li>
+<li><b>Conversa longa e confusa?</b> Peça para atualizar o handoff e abra uma conversa nova.</li>
+<li><b>O agente pediu para gastar, publicar ou apagar algo?</b> Só autorize se entendeu o que vai acontecer. Pergunte o custo e como desfazer.</li>
+</ul>
+<h3>Desfazer e trabalhar com segurança</h3>
+<ul class="regras">
+<li><b>Desfazer no Claude Code:</b> aperte <kbd>Esc</kbd> duas vezes com a caixa de texto vazia (ou digite <code>/rewind</code>) e escolha até onde voltar. O que o agente mudou rodando comandos não volta por aí: para isso existe o commit.</li>
+<li><b>Salve pontos que funcionam:</b> sempre que algo funcionar, peça “faça um commit”. Para voltar: “volte para o último commit que funcionava e me diga o que vai perder”.</li>
+<li><b>Mudança grande?</b> No Claude Code, aperte <kbd>Shift</kbd>+<kbd>Tab</kbd> até o <b>modo de plano</b>: ele propõe sem mexer em nada e só faz depois que você aprovar. No Codex, peça “me mostre o plano antes de alterar arquivos”.</li>
+<li><b>Proteção automática:</b> a base impede o Claude Code de ler arquivos de senha (<code>.env</code>, chaves) e de forçar envio ao GitHub ou apagar pastas inteiras.</li>
+</ul>
+<h3>Erros comuns na instalação</h3>
+<div class="tabela"><table>
+<thead><tr><th>Apareceu</th><th>Faça</th></tr></thead>
+<tbody>
+<tr><td><code>npm.ps1</code> não pode ser carregado (execução de scripts desabilitada)</td><td>Rode uma vez no PowerShell e responda <code>S</code>:<div class="cod"><pre>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</pre></div></td></tr>
+<tr><td><code>python</code> abre a Microsoft Store</td><td>Instale pelo passo 1 e reabra o terminal. Se continuar: <b>Configurações → Aplicativos → Aliases de execução</b> e desligue os dois do Python.</td></tr>
+<tr><td>“não é reconhecido como nome de cmdlet”</td><td>Feche todas as janelas do terminal e do VS Code e abra de novo.</td></tr>
+<tr><td>Atingiu o limite de uso do plano</td><td>Espere o horário informado. Uma conversa por tarefa e <code>/clear</code> ao trocar de assunto gastam menos.</td></tr>
+<tr><td>No Codex, os agentes não aparecem</td><td>Abra o Codex na pasta do projeto e marque como confiável.</td></tr>
+</tbody></table></div>
+<p class="legenda">A lista completa está em <code>guia/problemas-comuns.md</code>, dentro da pasta do projeto.</p>
+<div class="caixa perigo"><b class="t">Nunca cole no chat</b><p>Senha, chave de API, token ou dados de cartão. Você mesmo configura no painel do serviço; o agente só precisa saber onde está.</p></div>
+</section>
+
+<!-- EXTRAS -->
+<section class="secao" id="extras">
+<p class="rotulo">Consulta</p>
+<h2>Plugins e extras</h2>
+<p class="intro">A base já funciona sem nada disto. Cada extra dá uma capacidade nova ao agente, mas ocupa espaço na conversa, pode gastar mais do seu plano e é código de terceiros no seu computador. Instale <b>um de cada vez, só quando sentir falta</b>.</p>
+<div class="tabela"><table>
+<thead><tr><th>O que</th><th>Para quê</th><th>Como ativar</th></tr></thead>
+<tbody>
+<tr><td><b>Modo professor</b><br><small>já vem no Claude Code</small></td><td>O agente explica as escolhas (<i>explanatory</i>) ou pede que você escreva pequenos trechos (<i>learning</i>). Ótimo para aprender; respostas maiores.</td><td><code>/output-style explanatory</code><br>volte com <code>/output-style default</code></td></tr>
+<tr><td><b>Verificador de tipos</b></td><td>O agente vê erros enquanto edita, antes de rodar o sistema.</td><td>Peça ao agente: “instale o verificador de tipos do guia/plugins-e-mcps.md”</td></tr>
+<tr><td><b>Playwright</b></td><td>O agente abre o sistema no navegador, clica e confere a tela. Baixa navegadores (bastante espaço em disco).</td><td>Peça ao agente: “configure o Playwright como em guia/plugins-e-mcps.md”</td></tr>
+<tr><td><b>Context7</b></td><td>Consulta a documentação atual das bibliotecas. Serviço externo: nunca mande segredo ou dado pessoal.</td><td>Opcional</td></tr>
+</tbody></table></div>
+<p>No Claude Code, digite <code>/plugin</code> para ver, instalar e desligar plugins, e <code>/context</code> para ver quanto cada um ocupa. No Codex, use <code>/plugins</code>.</p>
+<div class="caixa atencao"><b class="t">Antes de instalar qualquer outro</b><p>Plugins de terceiros não são verificados pela Anthropic nem pela OpenAI. Peça ao agente para seguir a checklist de segurança da base (<code>playbook/varreduras.md</code>) antes. Desconfie de plugin que roda algo a cada mensagem: ele consome seu plano o tempo todo.</p></div>
+</section>
+
+<!-- GLOSSÁRIO -->
+<section class="secao" id="glossario">
+<p class="rotulo">Consulta</p>
+<h2>Glossário</h2>
+<p class="intro">As palavras que o agente usa, em português simples.</p>
+<label for="busca" class="legenda" style="display:block;margin:0">Procurar uma palavra</label>
+<input id="busca" class="busca" type="search" placeholder="Ex.: deploy, banco, token…" autocomplete="off">
+<dl class="glossario" id="lista-glossario">
+<div><dt>Agente</dt><dd>A IA que lê, escreve e executa coisas no seu computador (Claude Code, Codex). Os agentes especialistas da base (<code>scaff-*</code>) são versões dela focadas num papel: produto, banco, segurança, testes.</dd></div>
+<div><dt>API</dt><dd>A porta pela qual um programa conversa com outro. O app no celular fala com o servidor pela API.</dd></div>
+<div><dt>Backend (servidor)</dt><dd>A parte que roda longe do usuário, guarda os dados e aplica as regras.</dd></div>
+<div><dt>Backup</dt><dd>Cópia dos dados guardada em outro lugar. Só vale se a restauração foi testada.</dd></div>
+<div><dt>Banco de dados</dt><dd>Onde o sistema guarda as informações de forma organizada (PostgreSQL é o padrão da base).</dd></div>
+<div><dt>Branch</dt><dd>Uma linha paralela do histórico do Git, para mexer numa entrega sem estragar a principal.</dd></div>
+<div><dt>Build</dt><dd>O pacote pronto do app, gerado a partir do código, que vai para o servidor ou para a loja.</dd></div>
+<div><dt>CI</dt><dd>Verificações automáticas que rodam a cada mudança enviada ao GitHub.</dd></div>
+<div><dt>Checkpoint (ponto de volta)</dt><dd>Foto automática dos arquivos que o Claude Code tira a cada pedido. <code>Esc</code> duas vezes ou <code>/rewind</code> volta para ela.</dd></div>
+<div><dt>Commit</dt><dd>Um ponto salvo no histórico do Git, com uma mensagem do que mudou.</dd></div>
+<div><dt>Contexto</dt><dd>Tudo o que o agente está “lembrando” na conversa. Tem limite; conversas longas ficam caras e confusas.</dd></div>
+<div><dt>Credencial ou segredo</dt><dd>Senha, chave de API ou token. Nunca vai para o código, o chat público ou o GitHub.</dd></div>
+<div><dt>Critério de aceite</dt><dd>Frase que diz como provar que algo está pronto (“ao pagar com Pix, o pedido muda para pago em até 1 minuto”).</dd></div>
+<div><dt>Deploy (publicar)</dt><dd>Colocar uma versão do sistema no ar.</dd></div>
+<div><dt>DNS</dt><dd>A lista que diz para onde aponta o seu domínio.</dd></div>
+<div><dt>Domínio</dt><dd>O endereço do site (<code>seunegocio.com.br</code>).</dd></div>
+<div><dt>Frontend (interface)</dt><dd>A parte que o usuário vê e toca: telas, botões, formulários.</dd></div>
+<div><dt>Gateway de pagamento</dt><dd>A empresa que processa cartão, Pix e boleto (Asaas, Mercado Pago, Stripe, Greenn…).</dd></div>
+<div><dt>Git</dt><dd>Programa que guarda o histórico de mudanças do projeto e permite voltar atrás.</dd></div>
+<div><dt>GitHub</dt><dd>Site que guarda o repositório Git na internet, com backup e colaboração.</dd></div>
+<div><dt>Handoff</dt><dd>O arquivo <code>contexto/HANDOFF.md</code>, onde o agente anota o que fez, como conferiu e o próximo passo. É o que permite continuar em outra conversa.</dd></div>
+<div><dt>HTTPS</dt><dd>O cadeado do navegador; a conexão vai cifrada.</dd></div>
+<div><dt>LGPD</dt><dd>A lei brasileira de proteção de dados pessoais.</dd></div>
+<div><dt>Login social</dt><dd>Entrar com a conta do Google ou da Apple.</dd></div>
+<div><dt>Modo de plano</dt><dd>Modo do Claude Code (<code>Shift+Tab</code>) em que o agente só lê e propõe; nada muda até você aprovar.</dd></div>
+<div><dt>MCP</dt><dd>Um jeito padrão de dar ferramentas novas ao agente (navegador, documentação, serviços).</dd></div>
+<div><dt>Migration</dt><dd>Script que muda a estrutura do banco de forma controlada e reversível.</dd></div>
+<div><dt>Multiempresa (multi-tenant)</dt><dd>Um sistema usado por várias empresas, cada uma vendo só os próprios dados.</dd></div>
+<div><dt>Plugin</dt><dd>Um pacote que acrescenta skills, agentes ou ferramentas ao Claude Code ou ao Codex.</dd></div>
+<div><dt>Produção</dt><dd>O ambiente real, usado pelos clientes.</dd></div>
+<div><dt>Prompt</dt><dd>O que você escreve para o agente.</dd></div>
+<div><dt>PRD</dt><dd>Documento de produto para alguém aprovar antes de construir.</dd></div>
+<div><dt>Repositório</dt><dd>A pasta do projeto com seu histórico Git.</dd></div>
+<div><dt>Rollback (plano de volta)</dt><dd>Como voltar para a versão anterior se a nova der problema.</dd></div>
+<div><dt>Sandbox</dt><dd>Ambiente de teste do gateway ou da loja, com dinheiro de mentira.</dd></div>
+<div><dt>Skill</dt><dd>Instruções prontas que o agente segue numa etapa (<code>scaff-iniciar</code>, <code>scaff-publicar</code>…).</dd></div>
+<div><dt>Spec</dt><dd>O documento que diz o que vai ser construído, para quem e como provar que funciona (<code>specs/0001/spec.md</code>).</dd></div>
+<div><dt>Stack</dt><dd>O conjunto de tecnologias escolhido (linguagem, framework, banco).</dd></div>
+<div><dt>Staging</dt><dd>Cópia do sistema para ensaiar antes da produção, com dados de teste.</dd></div>
+<div><dt>Terminal (PowerShell)</dt><dd>A janela onde se digitam comandos.</dd></div>
+<div><dt>Token</dt><dd>(1) Pedaço de texto que o agente lê ou escreve; o uso do plano é medido em tokens. (2) Uma credencial de acesso.</dd></div>
+<div><dt>VPS</dt><dd>Um servidor alugado na internet, onde o sistema roda.</dd></div>
+<div><dt>Webhook</dt><dd>Aviso que um serviço manda para o seu sistema quando algo acontece (o gateway avisa que o Pix foi pago).</dd></div>
+</dl>
+<p class="vazio" id="vazio">Nenhuma palavra encontrada. Pergunte ao agente: “o que significa [palavra]?”</p>
+</section>
+
+</main>
+</div>
+
+<footer><div class="rodape">
+<p><b>Da IdeIA ao Sistema</b> · base <b>Scaff</b>. O nome vem de <i>scaffold</i>, andaime em inglês: a estrutura que segura a obra enquanto o sistema é construído.</p>
+<p>Versões, comandos e preços conferidos nas páginas oficiais em novembro de 2026. Eles mudam: na dúvida, siga a página oficial de cada ferramenta e peça ao agente para conferir. Fontes: <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">Claude Code</a> · <a href="https://developers.openai.com/codex/cli" target="_blank" rel="noopener">Codex</a> · <a href="https://docs.python.org/3/using/windows.html" target="_blank" rel="noopener">Python</a> · <a href="https://git-scm.com/install/windows" target="_blank" rel="noopener">Git</a> · <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">Node.js</a> · <a href="https://code.visualstudio.com/docs/setup/windows" target="_blank" rel="noopener">VS Code</a> · <a href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI</a></p>
+</div></footer>
+
+<script>
+(function () {
+  var guardar = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var ler = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+  // botões de copiar e destaque dos campos [ ]
+  document.querySelectorAll('.cod').forEach(function (bloco) {
+    var pre = bloco.querySelector('pre');
+    var texto = pre.textContent;
+    if (bloco.classList.contains('prompt')) {
+      pre.innerHTML = pre.innerHTML.replace(/\[[^\]\n]+\]/g, '<mark>$&</mark>');
+    }
+    var botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'copiar';
+    botao.textContent = 'Copiar';
+    botao.setAttribute('aria-label', 'Copiar: ' + texto.slice(0, 40));
+    bloco.appendChild(botao);
+    botao.addEventListener('click', function () {
+      var pronto = function () {
+        botao.textContent = 'Copiado ✓';
+        botao.classList.add('feito');
+        setTimeout(function () { botao.textContent = 'Copiar'; botao.classList.remove('feito'); }, 2000);
+      };
+      var selecionar = function () {
+        var faixa = document.createRange();
+        faixa.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(faixa);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).then(pronto, selecionar);
+      } else {
+        selecionar();
+        try { if (document.execCommand('copy')) { pronto(); } } catch (e) {}
+      }
+    });
+  });
+
+  // Windows ou Mac
+  var abas = document.querySelectorAll('.abas button');
+  var definirSO = function (so) {
+    document.body.dataset.so = so;
+    abas.forEach(function (b) { b.setAttribute('aria-selected', b.dataset.so === so ? 'true' : 'false'); });
+    guardar('scaff-so', so);
+  };
+  abas.forEach(function (b) { b.addEventListener('click', function () { definirSO(b.dataset.so); }); });
+  var soSalvo = ler('scaff-so');
+  definirSO(soSalvo || (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'mac' : 'win'));
+
+  // progresso dos passos
+  var marcas = document.querySelectorAll('[data-marca]');
+  var atualizar = function () {
+    var feitos = 0;
+    marcas.forEach(function (c) {
+      var id = c.dataset.marca;
+      var secao = document.querySelector('section[data-passo="' + id + '"]');
+      var link = document.querySelector('.indice a[data-passo="' + id + '"]');
+      secao.classList.toggle('feito', c.checked);
+      if (link) { link.classList.toggle('feito', c.checked); link.querySelector('.bola').textContent = c.checked ? '✓' : String(Array.prototype.indexOf.call(marcas, c) + 1); }
+      if (c.checked) { feitos++; }
+    });
+    document.getElementById('progresso-texto').textContent = feitos + ' de ' + marcas.length + ' passos feitos';
+    document.getElementById('progresso-barra').style.width = (feitos / marcas.length * 100) + '%';
+  };
+  marcas.forEach(function (c) {
+    c.checked = ler('scaff-passo-' + c.dataset.marca) === '1';
+    c.addEventListener('change', function () { guardar('scaff-passo-' + c.dataset.marca, c.checked ? '1' : '0'); atualizar(); });
+  });
+  atualizar();
+
+  // filtros do kit de prompts
+  var filtros = document.querySelectorAll('.filtros button');
+  filtros.forEach(function (b) {
+    b.addEventListener('click', function () {
+      filtros.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('details.pedido').forEach(function (d) {
+        d.hidden = !(b.dataset.filtro === 'todos' || d.dataset.cat === b.dataset.filtro);
+      });
+    });
+  });
+
+  // busca no glossário
+  var semAcento = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+  document.getElementById('busca').addEventListener('input', function (ev) {
+    var termo = semAcento(ev.target.value.trim());
+    var achou = 0;
+    document.querySelectorAll('#lista-glossario > div').forEach(function (item) {
+      var mostra = !termo || semAcento(item.textContent).indexOf(termo) !== -1;
+      item.hidden = !mostra;
+      if (mostra) { achou++; }
+    });
+    document.getElementById('vazio').style.display = achou ? 'none' : 'block';
+  });
+
+  // destaca no índice a seção visível
+  if ('IntersectionObserver' in window) {
+    var links = {};
+    document.querySelectorAll('.indice a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        if (e.isIntersecting && links[e.target.id]) {
+          Object.keys(links).forEach(function (k) { links[k].classList.remove('atual'); });
+          links[e.target.id].classList.add('atual');
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function (s) { obs.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
