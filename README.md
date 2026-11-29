@@ -1,3 +1,5 @@
-# Da IdeIA ao Sistema
+# Scaff · Comece aqui
 
-Página pública com o passo a passo para construir sistemas conversando com a IA (Claude Code ou Codex): https://cleversson.github.io/da-ideia-ao-sistema/
+Scaff, equipe de desenvolvimento com IA: o passo a passo para construir sistemas conversando com a IA (Claude Code ou Codex).
+
+Página: https://cleversson.github.io/da-ideia-ao-sistema/
