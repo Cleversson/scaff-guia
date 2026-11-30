@@ -225,8 +225,8 @@ ul.regras li::before{content:"›";position:absolute;left:8px;top:7px;color:var(
 
 footer{border-top:1px solid var(--linha);background:var(--fundo-2)}
 .rodape{max-width:1200px;margin:0 auto;padding:32px 20px;color:var(--fraco);font-size:.88rem;display:grid;grid-template-columns:auto 1fr;gap:12px 24px;align-items:start}
-.rodape img{width:56px;height:auto;grid-row:span 2}
-.rodape p{margin:0}
+.rodape img{width:56px;height:auto;grid-row:span 3}
+.rodape p{margin:0;grid-column:2}
 
 [hidden]{display:none!important}
 
@@ -373,7 +373,7 @@ footer{border-top:1px solid var(--linha);background:var(--fundo-2)}
   .passos{grid-template-columns:1fr 1fr}
   ol.sub>li{padding-left:32px}
   .cod pre{padding:48px 14px 14px}
-  .rodape{grid-template-columns:1fr}.rodape img{grid-row:auto}
+  .rodape{grid-template-columns:1fr}.rodape img{grid-row:auto}.rodape p{grid-column:auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff;color:#000}.topo,.indice,.copiar,.marcar,.filtros,.busca,.resumo{display:none}.layout{display:block}.secao{box-shadow:none;break-inside:avoid}}
